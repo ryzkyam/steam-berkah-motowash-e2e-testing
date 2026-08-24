@@ -1,75 +1,58 @@
-describe('Pengujian Halaman Transaksi Admin - Steam Berkah',()=>{
-    beforeEach(()=>{
-            cy.visit('https://fullstack-steam-berkah.vercel.app/login');
-    });
+describe('Pengujian Halaman Transaksi Admin - Steam Berkah', () => {
+  beforeEach(() => {
+    cy.visit('https://fullstack-steam-berkah.vercel.app/login');
+  });
 
-    // FLOW HAPPY PATH LOGIN ADMIN 
-
-    // admin cabang login terlebih dahulu 
-
-     it('Berhasil Login dengan kredensial yang valid', () => {
+  // FLOW HAPPY PATH LOGIN ADMIN
+  it('Berhasil Login dengan kredensial yang valid', () => {
     cy.get('input[type="email"]').type('fadeladmin@gmail.com');
     cy.get('input[type="password"]').type('12345678');
-    
-    // Perbaikan: Tambahkan ] pada selector
-    cy.get('button[type="submit"]').click(); 
-
-    cy.url().should('include', '/dashboard');
-    
-    // Perbaikan: Mengubah 'be visble' menjadi 'be.visible'
-    cy.contains('selamat datang').should('be.visible'); 
-  });
-
-
-  // FLOW NEGATIF PATH LOGIN ADMIN CABANG
-  
- it('Gag    al login jika password salah', () => {
-    cy.get('input[type="email"]').type('fadeladmin@gmai.com');
-    
-    // Perbaikan: Memperbaiki typo pada password
-    cy.get('input[type="password"]').type('salahpassword'); 
-    
-    // Perbaikan: Tambahkan ] pada selector
     cy.get('button[type="submit"]').click();
 
-    cy.contains('Email atau password salah').should('be.visible');
+    cy.url().should('include', '/dashboard');
+    cy.contains('selamat datang', { matchCase: false }).should('be.visible');
   });
 
+  // FLOW NEGATIF PATH LOGIN ADMIN CABANG
+  it('Gagal login jika password salah', () => {
+    cy.get('input[type="email"]').type('fadeladmin@gmail.com');
+    cy.get('input[type="password"]').type('salahpassword');
+    cy.get('button[type="submit"]').click();
 
-it('Berhasil melakukan entri transaksi baru di POS', () => {
-  // 1. Login & Masuk Halaman POS
-  cy.get('input[type="email"]').type('fadeladmin@gmail.com');
-  cy.get('input[type="password"]').type('12345678');
-  cy.get('button[type="submit"]').click();
-  cy.contains('Input Transaksi').click();
+    cy.contains('Invalid login credentials').should('be.visible');
+  });
 
-  // 2. Pilih Kategori Kendaraan
-  cy.contains('Kategori Kendaraan')
-    .parent()
-    .find('select')
-    .select('MEDIUM');
+  // FLOW POS TRANSACTION
+  it('Berhasil melakukan entri transaksi baru di POS', () => {
+    // 1. Login & Masuk Halaman POS
+    cy.get('input[type="email"]').type('fadeladmin@gmail.com');
+    cy.get('input[type="password"]').type('12345678');
+    cy.get('button[type="submit"]').click();
+    cy.contains('Input Transaksi').click();
 
-  // 3. Pilih Paket Layanan
-  cy.contains('Paket Layanan')
-    .parent()
-    .find('select')
-    .select(1);
+    // 2. Pilih Kategori Kendaraan
+    cy.contains('Kategori Kendaraan')
+      .parent()
+      .find('select')
+      .select('MEDIUM');
 
-  // 4. Pilih Operator Bertugas
-  cy.contains('Operator Bertugas')
-    .parent()
-    .find('select')
-    .select('RIFKI');
+    // 3. Pilih Paket Layanan
+    cy.contains('Paket Layanan')
+      .parent()
+      .find('select')
+      .select(1);
 
-  // 5. Langsung Klik Tombol SIMPAN TRANSAKSI
-// Mengklik elemen apapun yang berisi teks "SIMPAN TRANSAKSI"
-cy.contains(/simpan.*transaksi/i).click();
-cy.contains(/OK .*LANJUTKAN/i).click();
+    // 4. Pilih Operator Bertugas
+    cy.contains('Operator Bertugas')
+      .parent()
+      .find('select')
+      .select('RIFKI');
 
-  // 6. Assertion (Pemeriksaan)
-  // Memastikan data operator RIFKI muncul di tabel RIWAYAT TRANSAKSI CABANG
-  cy.contains('RIFKI').should('be.visible');
-});
+    // 5. Simpan Transaksi & Konfirmasi Modal (FIXED)
+    cy.contains(/simpan.*transaksi/i).click();
+    cy.contains(/OK,?\s*LANJUTKAN/i).click(); // Updated to handle the comma
 
-
+    // 6. Assertion
+    cy.contains('RIFKI').should('be.visible');
+  });
 });
